@@ -113,4 +113,544 @@
       padding: 6px 12px;
       background: #fef3c7;
       border-bottom: 1px solid #fde68a;
-      font-size: 12
+      font-size: 12px;
+      color: #92400e;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .error-bar a { color: #2563eb; font-weight: 600; }
+    .controls {
+      padding: 8px 12px;
+      background: #f9fafb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #4b5563;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.on-blue { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .chip.on-purple { background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; }
+    .chip.on-green { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    select {
+      padding: 4px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+    }
+    /* スクロールする字幕リスト */
+    #subtitleList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f3f4f6;
+      -webkit-overflow-scrolling: touch;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      border-left: 4px solid transparent;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      cursor: pointer;
+    }
+    .card.active {
+      border-left-color: #2563eb;
+      background: #eff6ff;
+    }
+    .en {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    .ja {
+      font-size: 13px;
+      line-height: 1.4;
+      color: #4b5563;
+    }
+    .time {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+    .blur {
+      filter: blur(5px);
+      user-select: none;
+    }
+    /* モーダル */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .list-item {
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .list-item.current { background: #eff6ff; border-color: #93c5fd; }
+    .del-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <div class="badge">EN</div>
+        <h1 id="videoTitle">Ichthys Project</h1>
+        <button id="favBtn" class="fav-btn" onclick="toggleFavorite()">★</button>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="openListModal()">一覧・★</button>
+        <button class="btn btn-primary" onclick="openAddModal()">+ 追加</button>
+      </div>
+    </header>
+
+    <div class="top-fixed">
+      <div class="player-wrap">
+        <div id="player"></div>
+      </div>
+      <div id="errorBar" class="error-bar">
+        <span id="errorText">再生エラー</span>
+        <a id="openYouTubeLink" href="#" target="_blank">YouTubeで開く ↗</a>
+      </div>
+      <div class="controls">
+        <div class="ctrl-group">
+          <button class="btn" onclick="playPrev()">◀ 前</button>
+          <button class="btn btn-primary" onclick="replayCurrent()">↻ この文</button>
+          <button class="btn" onclick="playNext()">次 ▶</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnStop" class="chip on-blue" onclick="toggleStop()">1文停止</button>
+          <button id="btnLoop" class="chip" onclick="toggleLoop()">ループ</button>
+          <button id="btnEn" class="chip on-green" onclick="toggleEn()">EN表示</button>
+          <button id="btnJa" class="chip on-green" onclick="toggleJa()">JA表示</button>
+          <select id="speedSelect" onchange="changeSpeed(this.value)">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <main id="subtitleList"></main>
+  </div>
+
+  <!-- 一覧・お気に入り -->
+  <div id="listModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <span>動画一覧・お気に入り</span>
+        <button onclick="closeListModal()" style="border:none;background:none;font-size:18px;">×</button>
+      </div>
+      <div style="padding:8px 16px;border-bottom:1px solid #e5e7eb;display:flex;gap:8px;">
+        <button id="filterAll" class="btn btn-primary" onclick="setFilter('all')">すべて</button>
+        <button id="filterFav" class="btn" onclick="setFilter('fav')">★ お気に入り</button>
+      </div>
+      <div id="savedList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 動画追加 -->
+  <div id="addModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <span>新しい動画を追加</span>
+        <button onclick="closeAddModal()" style="border:none;background:none;font-size:18px;">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>YouTubeのURL（または動画ID）</label>
+          <input id="inUrl" type="text" placeholder="https://youtu.be/..." />
+        </div>
+        <div class="field">
+          <label>タイトル（任意）</label>
+          <input id="inTitle" type="text" placeholder="動画タイトル" />
+        </div>
+        <div class="field">
+          <label>字幕JSONデータ（任意）</label>
+          <textarea id="inJson" rows="5" placeholder='[{"start": 0, "end": 5, "en": "Hello", "ja": "こんにちは"}]'></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:10px;" onclick="saveNewVideo()">保存して読み込む</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'yt_bilingual_v2';
+    const LAST_KEY = 'yt_bilingual_last_id';
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: 'PBmLf4DJEqU',
+        title: 'Ichthys Project Onshore LNG Facilities',
+        favorite: true,
+        subtitles: [
+          {
+            start: 8.0, end: 18.9,
+            en: "The world-class Ichthys LNG Project is led by operator INPEX alongside major partner Total and the Australian subsidiaries of CPC Corporation, Taiwan, Tokyo Gas, Osaka Gas, Kansai Electric Power, JERA, and Toho Gas.",
+            ja: "世界規模のイクシスLNGプロジェクトは、オペレーターのINPEXが主導し、主要パートナーのトタル、および台湾中油、東京ガス、大阪ガス、関西電力、JERA、東邦ガスの豪州子会社が参画しています。"
+          },
+          {
+            start: 19.0, end: 31.9,
+            en: "As engineering, procurement, construction, and commissioning contractor for the Ichthys Project Onshore LNG Facilities,",
+            ja: "イクシスプロジェクト陸上LNG施設の設計・調達・建設・試運転（EPCC）コントラクターとして、"
+          },
+          {
+            start: 32.0, end: 40.9,
+            en: "JKC Australia LNG has proudly delivered these facilities for INPEX and its joint venture participants.",
+            ja: "JKCオーストラリアLNGは、INPEXおよび共同事業パートナーにこれらの設備を誇りをもって引き渡しました。"
+          },
+          {
+            start: 41.0, end: 55.5,
+            en: "Off the coast of northwest Australia, fossilized fish were found near the gas field, and the project therefore became known as Ichthys, the ancient Greek word for fish.",
+            ja: "オーストラリア北西部の沖合でガス田の近くに魚の化石が発見されたため、このプロジェクトは古代ギリシャ語で「魚」を意味するイクシスと名付けられました。"
+          },
+          {
+            start: 56.0, end: 66.0,
+            en: "The project was divided into offshore and onshore facilities. At Bladin Point near Darwin, construction of onshore facilities to liquefy natural gas at a temperature of minus 161 degrees Celsius for shipment was planned.",
+            ja: "本プロジェクトは沖合設備と陸上設備に分かれています。ダーウィン近郊のブレディン・ポイントでは、出荷のために天然ガスをマイナス161度で液化する陸上設備の建設が計画されました。"
+          }
+        ]
+      }
+    ];
+
+    let videos = DEFAULT_VIDEOS;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) videos = parsed;
+      }
+    } catch (e) {}
+
+    let lastId = null;
+    try { lastId = localStorage.getItem(LAST_KEY); } catch (e) {}
+    let currentVideo = videos.find(v => v.id === lastId) || videos[0];
+
+    let player = null;
+    let playerReady = false;
+    let activeIndex = -1;
+    let stopEndTime = null;
+    let stopAtEnd = true;
+    let loopMode = false;
+    let showEn = true;
+    let showJa = true;
+    let filterMode = 'all';
+
+    function saveAll() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(videos)); } catch (e) {}
+    }
+
+    function saveLastId(id) {
+      try { localStorage.setItem(LAST_KEY, id); } catch (e) {}
+    }
+
+    function formatTime(s) {
+      if (isNaN(s)) return '0:00';
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60).toString().padStart(2, '0');
+      return m + ':' + sec;
+    }
+
+    function updateUI() {
+      document.getElementById('videoTitle').textContent = currentVideo.title || currentVideo.id;
+      document.getElementById('favBtn').className = 'fav-btn' + (currentVideo.favorite ? ' active' : '');
+      document.getElementById('openYouTubeLink').href = 'https://youtu.be/' + currentVideo.id;
+      document.getElementById('errorBar').style.display = 'none';
+      renderSubtitles();
+    }
+
+    function renderSubtitles() {
+      const box = document.getElementById('subtitleList');
+      box.innerHTML = '';
+      if (!currentVideo.subtitles || currentVideo.subtitles.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#6b7280;padding:32px;font-size:12px;">字幕データがありません。「+ 追加」から追加できます。</div>';
+        return;
+      }
+      currentVideo.subtitles.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.id = 'sub-' + i;
+        card.className = 'card' + (i === activeIndex ? ' active' : '');
+        card.innerHTML =
+          '<div class="en' + (showEn ? '' : ' blur') + '">' + (item.en || '') + '</div>' +
+          '<div class="ja' + (showJa ? '' : ' blur') + '">' + (item.ja || '') + '</div>' +
+          '<div class="time">' + formatTime(item.start) + ' - ' + formatTime(item.end) + '</div>';
+        card.onclick = () => playSentence(i);
+        box.appendChild(card);
+      });
+    }
+
+    function playSentence(i) {
+      const item = currentVideo.subtitles[i];
+      if (!item) return;
+      activeIndex = i;
+      stopEndTime = (stopAtEnd || loopMode) ? item.end : null;
+      if (playerReady && player) {
+        player.seekTo(item.start, true);
+        player.playVideo();
+      }
+      highlight(i);
+    }
+
+    function highlight(i) {
+      document.querySelectorAll('.card').forEach(el => el.classList.remove('active'));
+      const el = document.getElementById('sub-' + i);
+      if (el) {
+        el.classList.add('active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function replayCurrent() { playSentence(activeIndex >= 0 ? activeIndex : 0); }
+    function playPrev() { playSentence(activeIndex > 0 ? activeIndex - 1 : 0); }
+    function playNext() {
+      if (activeIndex < currentVideo.subtitles.length - 1) playSentence(activeIndex + 1);
+    }
+
+    function toggleStop() {
+      stopAtEnd = !stopAtEnd;
+      document.getElementById('btnStop').className = 'chip' + (stopAtEnd ? ' on-blue' : '');
+    }
+    function toggleLoop() {
+      loopMode = !loopMode;
+      document.getElementById('btnLoop').className = 'chip' + (loopMode ? ' on-purple' : '');
+    }
+    function toggleEn() {
+      showEn = !showEn;
+      const b = document.getElementById('btnEn');
+      b.textContent = showEn ? 'EN表示' : 'EN隠し';
+      b.className = 'chip' + (showEn ? ' on-green' : '');
+      renderSubtitles();
+    }
+    function toggleJa() {
+      showJa = !showJa;
+      const b = document.getElementById('btnJa');
+      b.textContent = showJa ? 'JA表示' : 'JA隠し';
+      b.className = 'chip' + (showJa ? ' on-green' : '');
+      renderSubtitles();
+    }
+    function changeSpeed(v) {
+      if (playerReady && player) player.setPlaybackRate(parseFloat(v));
+    }
+    function toggleFavorite() {
+      currentVideo.favorite = !currentVideo.favorite;
+      saveAll();
+      updateUI();
+    }
+
+    function switchVideo(id) {
+      const found = videos.find(v => v.id === id);
+      if (!found) return;
+      currentVideo = found;
+      saveLastId(currentVideo.id);
+      activeIndex = -1;
+      stopEndTime = null;
+      if (playerReady && player) player.loadVideoById(found.id);
+      updateUI();
+      closeListModal();
+    }
+
+    function deleteVideo(id, e) {
+      e.stopPropagation();
+      if (videos.length <= 1) return alert('最後の1本は削除できません');
+      videos = videos.filter(v => v.id !== id);
+      saveAll();
+      if (currentVideo.id === id) {
+        switchVideo(videos[0].id);
+      }
+      renderList();
+    }
+
+    function openListModal() { renderList(); document.getElementById('listModal').classList.add('open'); }
+    function closeListModal() { document.getElementById('listModal').classList.remove('open'); }
+    function setFilter(f) {
+      filterMode = f;
+      document.getElementById('filterAll').className = f === 'all' ? 'btn btn-primary' : 'btn';
+      document.getElementById('filterFav').className = f === 'fav' ? 'btn btn-primary' : 'btn';
+      renderList();
+    }
+    function renderList() {
+      const box = document.getElementById('savedList');
+      box.innerHTML = '';
+      const arr = filterMode === 'fav' ? videos.filter(v => v.favorite) : videos;
+      if (arr.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;">該当なし</div>';
+        return;
+      }
+      arr.forEach(v => {
+        const d = document.createElement('div');
+        d.className = 'list-item' + (v.id === currentVideo.id ? ' current' : '');
+        d.innerHTML =
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (v.favorite ? '★ ' : '') + (v.title || v.id) + '</span>' +
+          '<button class="del-btn" onclick="deleteVideo(\'' + v.id + '\', event)">削除</button>';
+        d.onclick = () => switchVideo(v.id);
+        box.appendChild(d);
+      });
+    }
+
+    function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+    function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
+    function extractId(u) {
+      u = (u || '').trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(u)) return u;
+      const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : u;
+    }
+    function saveNewVideo() {
+      const id = extractId(document.getElementById('inUrl').value);
+      if (!id) return alert('URLまたはIDを入力してください');
+      const title = document.getElementById('inTitle').value.trim() || id;
+      let subs = [];
+      const raw = document.getElementById('inJson').value.trim();
+      if (raw) {
+        try {
+          subs = JSON.parse(raw);
+          if (!Array.isArray(subs)) throw new Error();
+        } catch (e) {
+          return alert('JSON形式が正しくありません');
+        }
+      }
+      const idx = videos.findIndex(v => v.id === id);
+      const item = { id, title, favorite: false, subtitles: subs };
+      if (idx >= 0) {
+        item.favorite = videos[idx].favorite;
+        videos[idx] = item;
+      } else {
+        videos.unshift(item);
+      }
+      saveAll();
+      saveLastId(id);
+      currentVideo = item;
+      activeIndex = -1;
+      stopEndTime = null;
+      document.getElementById('inUrl').value = '';
+      document.getElementById('inTitle').value = '';
+      document.getElementById('inJson').value = '';
+      if (playerReady && player) player.loadVideoById(id);
+      updateUI();
+      closeAddModal();
+    }
+
+    function sync() {
+      if (!playerReady || !player || typeof player.getCurrentTime !== 'function') return;
+      if (player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+      const t = player.getCurrentTime();
+      if (stopEndTime !== null && t >= stopEndTime) {
+        if (loopMode && activeIndex >= 0) {
+          player.seekTo(currentVideo.subtitles[activeIndex].start, true);
+          return;
+        } else {
+          player.pauseVideo();
+          stopEndTime = null;
+          return;
+        }
+      }
+      const idx = currentVideo.subtitles.findIndex(s => t >= s.start && t < s.end);
+      if (idx !== -1 && idx !== activeIndex) {
+        activeIndex = idx;
+        highlight(idx);
+      }
+    }
+
+    updateUI();
+
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        videoId: currentVideo.id,
+        playerVars: { playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            setInterval(sync, 200);
+          },
+          onError: (e) => {
+            const bar = document.getElementById('errorBar');
+            document.getElementById('errorText').textContent = '再生エラー (' + e.data + ')';
+            document.getElementById('openYouTubeLink').href = 'https://youtu.be/' + currentVideo.id;
+            bar.style.display = 'flex';
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
